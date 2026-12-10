@@ -10,8 +10,9 @@ const FALLBACK_PRODUCTS = [
     inStock: true,
     images: [
       "images/products/oud-1-front.jpg",
-      "images/products/oud-1-back.jpg",
-      "images/products/oud-1-bottle.jpg"
+      "images/products/oud-1-box.jpg",
+      "images/products/oud-1-spray.jpg",
+      "images/products/oud-1-angle.jpg"
     ],
     variants: [
       { size: "6ml Roll-On", price: 699, mrp: 999 },
@@ -21,7 +22,7 @@ const FALLBACK_PRODUCTS = [
     topNotes: "Kashmiri Saffron, Calabrian Bergamot",
     heartNotes: "Aged Cambodian Oud, Damask Rose",
     baseNotes: "Warm Amber, Mysore Sandalwood",
-    description: "Distilled using traditional copper deg-bhapka methods, Royal Mukhallat Oud offers 14+ hours of rich woody projection without a single drop of alcohol."
+    description: "Distilled using traditional copper deg-bhapka methods, Royal Mukhallat Oud offers 14+ hours of rich woody projection without alcohol."
   },
   {
     id: 2,
@@ -33,9 +34,9 @@ const FALLBACK_PRODUCTS = [
     reviews: 198,
     inStock: true,
     images: [
-      "https://images.unsplash.com/photo-1541643600914-78b084683601?w=800",
-      "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=800",
-      "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=800"
+      "images/products/rose-2-front.jpg",
+      "images/products/rose-2-box.jpg",
+      "images/products/rose-2-angle.jpg"
     ],
     variants: [
       { size: "50ml EDP", price: 1499, mrp: 2199 },
@@ -56,8 +57,8 @@ const FALLBACK_PRODUCTS = [
     reviews: 145,
     inStock: true,
     images: [
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800",
-      "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=800"
+      "images/products/musk-3-front.jpg",
+      "images/products/musk-3-angle.jpg"
     ],
     variants: [
       { size: "6ml Roll-On", price: 499, mrp: 799 },
@@ -78,8 +79,8 @@ const FALLBACK_PRODUCTS = [
     reviews: 84,
     inStock: true,
     images: [
-      "https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=800",
-      "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=800"
+      "images/products/gift-4-box.jpg",
+      "images/products/gift-4-inside.jpg"
     ],
     variants: [
       { size: "4 x 6ml Assorted Box", price: 1999, mrp: 2999 }
@@ -91,6 +92,27 @@ const FALLBACK_PRODUCTS = [
   }
 ];
 
+const FALLBACK_IMAGE_DATA_URI =
+  "data:image/svg+xml;charset=UTF-8," +
+  encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+      <rect width="600" height="600" fill="#F3EFE6"/>
+      <rect x="235" y="130" width="130" height="45" rx="8" fill="#161616"/>
+      <rect x="255" y="100" width="90" height="32" rx="6" fill="#D4AF37"/>
+      <rect x="195" y="185" width="210" height="260" rx="22" fill="#FFFFFF" stroke="#D4AF37" stroke-width="4"/>
+      <text x="300" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#161616">ANANT PERFUMES</text>
+      <text x="300" y="305" text-anchor="middle" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#161616">FRAGRANCE</text>
+      <text x="300" y="338" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#8A6D1B">Photo Coming Soon</text>
+      <text x="300" y="495" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#666666">Place image in images/products/</text>
+    </svg>
+  `);
+
+function handleImageFallback(imgEl) {
+  if (!imgEl || imgEl.dataset.fallbackApplied === "true") return;
+  imgEl.dataset.fallbackApplied = "true";
+  imgEl.src = FALLBACK_IMAGE_DATA_URI;
+}
+
 let STORE_PRODUCTS = [...FALLBACK_PRODUCTS];
 let cart = JSON.parse(localStorage.getItem("perfume_cart") || "[]");
 
@@ -100,7 +122,12 @@ async function loadCatalogData() {
       const res = await fetch(STORE_CONFIG.googleSheetApiUrl);
       const data = await res.json();
       if (data.products && data.products.length) {
-        STORE_PRODUCTS = data.products;
+        STORE_PRODUCTS = data.products.map(p => ({
+          ...p,
+          images: Array.isArray(p.images) && p.images.length
+            ? p.images
+            : [FALLBACK_IMAGE_DATA_URI]
+        }));
       }
     } catch (e) {
       console.warn("Loaded fallback catalog:", e);
@@ -140,7 +167,6 @@ function injectLayoutShell(activePage) {
           </button>
         </div>
       </div>
-      <!-- Mobile Nav Bar -->
       <div class="lg:hidden bg-[#1F1F1F] border-t border-zinc-800 px-4 py-2 flex justify-around text-xs text-zinc-300">
         <a href="index.html" class="${activePage === 'home' ? 'text-[#D4AF37] font-bold' : ''}">Home</a>
         <a href="shop.html" class="${activePage === 'shop' ? 'text-[#D4AF37] font-bold' : ''}">Shop All</a>
@@ -180,7 +206,6 @@ function injectLayoutShell(activePage) {
       </div>
     </footer>
 
-    <!-- Shared Slide-Over Cart & WhatsApp Checkout Drawer -->
     <div id="cartDrawer" class="fixed inset-0 bg-black/60 z-50 hidden justify-end">
       <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
         <div class="p-5 bg-[#161616] text-white flex justify-between items-center">
@@ -192,9 +217,7 @@ function injectLayoutShell(activePage) {
           <div id="priceBreakdown" class="text-sm space-y-1 border-b pb-3"></div>
           <input type="text" id="custName" placeholder="Your Full Name *" class="w-full px-3 py-2 text-sm border rounded-lg" />
           <input type="text" id="custCity" placeholder="City & Pincode *" class="w-full px-3 py-2 text-sm border rounded-lg" />
-          <input type="number" id="custPhone" placeholder="Phone Number *" class="w-full px-3 py-2 text-sm border rounded-lg" />
           <textarea id="custAddress" rows="2" placeholder="Complete Delivery Address *" class="w-full px-3 py-2 text-sm border rounded-lg"></textarea>
-          <p class="text-xs text-zinc-500">By clicking the button below, you will be redirected to WhatsApp to complete your order. Please ensure your details are correct.</p>
           <button onclick="checkoutWhatsApp()" class="w-full py-3 rounded-xl font-bold text-white bg-[#25D366] hover:bg-[#1ebe5d] transition shadow-md">
             Complete Order on WhatsApp
           </button>
@@ -221,7 +244,15 @@ function addItemToCart(productId, variantIndex = 0, qty = 1) {
   const key = `${p.id}-${v.size}`;
   const existing = cart.find(item => item.key === key);
   if (existing) existing.qty += qty;
-  else cart.push({ key, id: p.id, name: p.name, image: p.images[0], size: v.size, price: v.price, qty });
+  else cart.push({
+    key,
+    id: p.id,
+    name: p.name,
+    image: (p.images && p.images[0]) || FALLBACK_IMAGE_DATA_URI,
+    size: v.size,
+    price: v.price,
+    qty
+  });
   saveCart();
   toggleCart(true);
 }
@@ -254,7 +285,7 @@ function renderCart() {
 
   box.innerHTML = cart.map(i => `
     <div class="flex gap-3 items-center border-b pb-3">
-      <img src="${i.image}" class="w-14 h-14 object-cover rounded-lg border" />
+      <img src="${i.image || FALLBACK_IMAGE_DATA_URI}" alt="${i.name}" onerror="handleImageFallback(this)" class="w-14 h-14 object-cover rounded-lg border" />
       <div class="flex-1">
         <p class="font-bold text-sm">${i.name}</p>
         <p class="text-xs text-zinc-500">${i.size} • ₹${i.price}</p>
@@ -289,9 +320,8 @@ function checkoutWhatsApp() {
   if (!cart.length) return alert("Please add at least one fragrance to your bag.");
   const name = document.getElementById("custName").value.trim();
   const city = document.getElementById("custCity").value.trim();
-  const phone = document.getElementById("custPhone").value.trim();
   const addr = document.getElementById("custAddress").value.trim();
-  if (!name || !city || !phone || !addr) return alert("Please enter your Name, City/Pincode, Phone Number, and Address.");
+  if (!name || !city || !addr) return alert("Please enter your Name, City/Pincode, and Address.");
 
   const totalQty = cart.reduce((s, i) => s + i.qty, 0);
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -299,7 +329,7 @@ function checkoutWhatsApp() {
   const total = subtotal - discount;
 
   const lines = cart.map((i, idx) => `${idx + 1}. *${i.name}* (${i.size}) x ${i.qty} = ₹${i.price * i.qty}`).join("\n");
-  const msg = `*NEW ORDER - ${STORE_CONFIG.brandName}*\n\n${lines}\n\n*Subtotal:* ₹${subtotal}\n*Combo Discount:* -₹${discount}\n*Payable Total:* ₹${total}\n\n*Delivery Details:*\nName: ${name}\nCity/Pincode: ${city}\nPhone: ${phone}\nAddress: ${addr}`;
+  const msg = `*NEW ORDER - ${STORE_CONFIG.brandName}*\n\n${lines}\n\n*Subtotal:* ₹${subtotal}\n*Combo Discount:* -₹${discount}\n*Payable Total:* ₹${total}\n\n*Delivery Details:*\nName: ${name}\nCity/Pincode: ${city}\nAddress: ${addr}`;
 
   window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
 }

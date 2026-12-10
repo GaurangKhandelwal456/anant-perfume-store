@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANANT PERFUMES — Luxury Attars & Eau De Parfum</title>
+  <title>Luxury Attars & Eau De Parfum</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -25,7 +25,7 @@
           Timeless Royal Attars & <span class="text-[#D4AF37]">Aged Ouds</span>
         </h1>
         <p class="text-zinc-300 text-base md:text-lg max-w-xl">
-          Experience centuries-old Kannauj & Arabian distillation crafted for modern luxury. Order directly via WhatsApp with Pan-India doorstep delivery.
+          Experience traditional attar distillation and concentrated fragrances crafted for lasting presence. Order directly via WhatsApp with Pan-India delivery.
         </p>
         <div class="flex flex-wrap gap-4 pt-2">
           <a href="shop.html" class="px-7 py-3.5 rounded-xl font-bold bg-[#D4AF37] text-black hover:bg-[#c5a028] transition">
@@ -37,7 +37,12 @@
         </div>
       </div>
       <div class="relative">
-        <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900" alt="Luxury Oud Bottle" class="rounded-2xl shadow-2xl border border-zinc-800 w-full h-[380px] object-cover" />
+        <img
+          src="images/products/hero-featured.jpg"
+          alt="Featured luxury attar and perfume collection"
+          onerror="handleImageFallback(this)"
+          class="rounded-2xl shadow-2xl border border-zinc-800 w-full h-[380px] object-cover"
+        />
       </div>
     </div>
   </section>
@@ -56,7 +61,7 @@
       </a>
       <a href="shop.html?note=Woody%20%26%20Oud" class="bg-white p-6 rounded-xl border border-stone-200 hover:border-amber-600 transition text-center shadow-sm">
         <p class="font-bold text-base">Royal Oud</p>
-        <p class="text-xs text-zinc-500 mt-1">Aged Cambodian & Hindi</p>
+        <p class="text-xs text-zinc-500 mt-1">Aged Woods & Resins</p>
       </a>
       <a href="shop.html?cat=Gift%20Sets" class="bg-white p-6 rounded-xl border border-stone-200 hover:border-amber-600 transition text-center shadow-sm">
         <p class="font-bold text-base">Gift Boxes</p>
@@ -80,16 +85,19 @@
   <script src="app.js"></script>
   <script>
     (async function () {
+      document.title = `${STORE_CONFIG.brandName} — ${STORE_CONFIG.tagline}`;
       injectLayoutShell("home");
       const products = await loadCatalogData();
       document.getElementById("featuredGrid").innerHTML = products.slice(0, 4).map(p => {
         const v = p.variants[0];
+        const primaryImg = (p.images && p.images[0]) || FALLBACK_IMAGE_DATA_URI;
+        const photoCount = Array.isArray(p.images) ? p.images.length : 1;
         return `
           <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
             <a href="product.html?id=${p.id}" class="relative h-56 bg-stone-100 block overflow-hidden">
-              <img src="${p.images[0]}" alt="${p.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+              <img src="${primaryImg}" alt="${p.name}" onerror="handleImageFallback(this)" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
               ${p.badge ? `<span class="absolute top-3 left-3 bg-[#161616] text-[#D4AF37] text-[11px] font-bold px-2.5 py-1 rounded">${p.badge}</span>` : ""}
-              ${p.images.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded">${p.images.length} Photos</span>` : ""}
+              ${photoCount > 1 ? `<span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded">${photoCount} Photos</span>` : ""}
             </a>
             <div class="p-4 flex-1 flex flex-col justify-between">
               <div>

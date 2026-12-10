@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop All Fragrances — AL-NOOR PERFUMERY</title>
+  <title>Shop All Fragrances</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -112,12 +112,19 @@
       document.getElementById("shopGrid").innerHTML = list.map(p => {
         const v = p.variants[0];
         const off = Math.round(((v.mrp - v.price) / v.mrp) * 100);
+        const primaryImg = (p.images && p.images[0]) || FALLBACK_IMAGE_DATA_URI;
+        const photoCount = Array.isArray(p.images) ? p.images.length : 1;
         return `
           <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
             <a href="product.html?id=${p.id}" class="relative h-56 bg-stone-100 block overflow-hidden group">
-              <img src="${p.images[0]}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img
+                src="${primaryImg}"
+                alt="${p.name}"
+                onerror="handleImageFallback(this)"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
               ${p.badge ? `<span class="absolute top-3 left-3 bg-[#161616] text-[#D4AF37] text-[11px] font-bold px-2.5 py-1 rounded">${p.badge}</span>` : ""}
-              ${p.images.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-2 py-0.5 rounded">${p.images.length} Angles</span>` : ""}
+              ${photoCount > 1 ? `<span class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-2 py-0.5 rounded">${photoCount} Angles</span>` : ""}
             </a>
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div>
@@ -155,6 +162,7 @@
     }
 
     (async function () {
+      document.title = `Shop All — ${STORE_CONFIG.brandName}`;
       injectLayoutShell("shop");
       await loadCatalogData();
       applyUrlParams();
