@@ -9,10 +9,9 @@ const FALLBACK_PRODUCTS = [
     reviews: 312,
     inStock: true,
     images: [
-      "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=800",
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800",
-      "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=800",
-      "https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=800"
+      "images/products/oud-1-front.jpg",
+      "images/products/oud-1-back.jpg",
+      "images/products/oud-1-bottle.jpg"
     ],
     variants: [
       { size: "6ml Roll-On", price: 699, mrp: 999 },
