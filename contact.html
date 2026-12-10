@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Bulk Orders — AL-NOOR PERFUMERY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF8F5; color: #1A1A1A; }
+    .brand-font { font-family: 'Cinzel', serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="appHeader"></div>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-12 flex-1 grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="space-y-4">
+      <h1 class="brand-font text-3xl font-bold">Visit or Message Our Boutique</h1>
+      <p class="text-sm text-zinc-600">Looking for wedding return gifts, corporate hampers, or custom attar blends? Send us your requirement directly on WhatsApp.</p>
+      <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-2 text-sm">
+        <p><strong>Flagship Store:</strong> <span id="contactAddr"></span></p>
+        <p><strong>Hours:</strong> <span id="contactHrs"></span></p>
+      </div>
+    </div>
+
+    <form onsubmit="sendCustomInquiry(event)" class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+      <h2 class="font-bold text-lg">Send a WhatsApp Inquiry</h2>
+      <input type="text" id="inqName" required placeholder="Your Name" class="w-full px-3.5 py-2.5 text-sm border rounded-lg" />
+      <select id="inqType" class="w-full px-3.5 py-2.5 text-sm border rounded-lg">
+        <option>Personal Fragrance Recommendation</option>
+        <option>Wedding / Festive Bulk Gift Boxes</option>
+        <option>Wholesale / Reseller Partnership</option>
+      </select>
+      <textarea id="inqMsg" rows="3" required placeholder="Tell us what fragrances or quantity you are looking for..." class="w-full px-3.5 py-2.5 text-sm border rounded-lg"></textarea>
+      <button type="submit" class="w-full py-3 rounded-xl font-bold bg-[#25D366] text-white hover:bg-[#1ebe5d]">
+        Send Inquiry on WhatsApp
+      </button>
+    </form>
+  </main>
+
+  <div id="appFooter"></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    injectLayoutShell("contact");
+    document.getElementById("contactAddr").textContent = STORE_CONFIG.storeAddress;
+    document.getElementById("contactHrs").textContent = STORE_CONFIG.storeHours;
+
+    function sendCustomInquiry(e) {
+      e.preventDefault();
+      const name = document.getElementById("inqName").value.trim();
+      const type = document.getElementById("inqType").value;
+      const msg = document.getElementById("inqMsg").value.trim();
+      const text = `*WEBSITE INQUIRY - ${STORE_CONFIG.brandName}*\n\nName: ${name}\nTopic: ${type}\nMessage: ${msg}`;
+      window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+  </script>
+</body>
+</html>

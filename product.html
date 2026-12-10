@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fragrance Details — AL-NOOR PERFUMERY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF8F5; color: #1A1A1A; }
+    .brand-font { font-family: 'Cinzel', serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="appHeader"></div>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-8 flex-1">
+    <!-- Breadcrumb -->
+    <nav class="text-xs text-zinc-500 mb-6 flex items-center gap-2">
+      <a href="index.html" class="hover:underline">Home</a> /
+      <a href="shop.html" class="hover:underline">Shop</a> /
+      <span id="crumbName" class="text-zinc-900 font-semibold">Loading...</span>
+    </nav>
+
+    <div id="productDetailContainer" class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+      <p class="text-center py-12 text-zinc-400">Loading fragrance details...</p>
+    </div>
+
+    <!-- Related Fragrances -->
+    <section class="mt-14">
+      <h2 class="brand-font text-2xl font-bold mb-6">You May Also Like</h2>
+      <div id="relatedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let currentProduct = null;
+    let activeImageIdx = 0;
+    let activeVariantIdx = 0;
+    let qty = 1;
+
+    function switchPhoto(idx) {
+      activeImageIdx = idx;
+      document.getElementById("mainProductImage").src = currentProduct.images[idx];
+      document.querySelectorAll(".thumb-btn").forEach((btn, i) => {
+        btn.classList.toggle("border-amber-600", i === idx);
+        btn.classList.toggle("ring-2", i === idx);
+        btn.classList.toggle("ring-amber-500/40", i === idx);
+        btn.classList.toggle("border-stone-200", i !== idx);
+      });
+    }
+
+    function switchVariant(idx) {
+      activeVariantIdx = idx;
+      renderProductDetails();
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, qty + delta);
+      document.getElementById("qtyDisplay").textContent = qty;
+    }
+
+    function orderDirectSingleWhatsApp() {
+      const v = currentProduct.variants[activeVariantIdx];
+      const msg = `*DIRECT INQUIRY / ORDER - ${STORE_CONFIG.brandName}*\n\nProduct: *${currentProduct.name}*\nSize: ${v.size}\nQuantity: ${qty}\nTotal Price: ₹${v.price * qty}\n\nPlease confirm availability and share payment/delivery details.`;
+      window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function renderProductDetails() {
+      const p = currentProduct;
+      const v = p.variants[activeVariantIdx];
+      const off = Math.round(((v.mrp - v.price) / v.mrp) * 100);
+      document.title = `${p.name} — ${STORE_CONFIG.brandName}`;
+      document.getElementById("crumbName").textContent = p.name;
+
+      const angleLabels = ["Front View", "Packaging", "Close-Up", "Lifestyle", "Detail"];
+
+      document.getElementById("productDetailContainer").innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Left: Multi-Angle Thumbnail Strip + Main Viewer -->
+          <div class="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-4">
+            <div class="flex sm:flex-col gap-2.5 overflow-x-auto sm:w-20 shrink-0">
+              ${p.images.map((img, i) => `
+                <button onclick="switchPhoto(${i})" class="thumb-btn w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 shrink-0 transition ${i === activeImageIdx ? 'border-amber-600 ring-2 ring-amber-500/40' : 'border-stone-200'}">
+                  <img src="${img}" alt="${angleLabels[i] || 'Angle ' + (i+1)}" class="w-full h-full object-cover" />
+                </button>
+              `).join("")}
+            </div>
+            <div class="flex-1 bg-stone-100 rounded-2xl overflow-hidden border border-stone-200 relative aspect-square">
+              <img id="mainProductImage" src="${p.images[activeImageIdx]}" alt="${p.name}" class="w-full h-full object-cover" />
+              ${p.badge ? `<span class="absolute top-4 left-4 bg-[#161616] text-[#D4AF37] text-xs font-bold px-3 py-1 rounded-full">${p.badge}</span>` : ""}
+            </div>
+          </div>
+
+          <!-- Right: Product Info, Variants & Actions -->
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="uppercase tracking-wider font-bold text-amber-800">${p.category}</span>
+                <span class="bg-green-700 text-white px-2 py-0.5 rounded font-bold">${p.rating} ★ (${p.reviews} Ratings)</span>
+                <span class="${p.inStock ? 'text-green-700' : 'text-red-600'} font-bold">${p.inStock ? '● In Stock' : '● Out of Stock'}</span>
+              </div>
+              <h1 class="brand-font text-2xl md:text-3xl font-bold mt-2">${p.name}</h1>
+              <p class="text-sm text-zinc-600 mt-2 leading-relaxed">${p.description}</p>
+            </div>
+
+            <!-- Pricing -->
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <div class="flex items-baseline gap-3">
+                <span class="text-3xl font-bold text-zinc-900">₹${v.price}</span>
+                <span class="text-base text-zinc-400 line-through">₹${v.mrp}</span>
+                <span class="text-sm font-bold text-green-700">${off}% OFF</span>
+              </div>
+              <p class="text-xs text-zinc-500 mt-1">Inclusive of all taxes • Extra ${STORE_CONFIG.comboDiscountPercent}% off on 2+ bottles in bag</p>
+            </div>
+
+            <!-- Bottle Size Selector -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Select Bottle Size</label>
+              <div class="flex flex-wrap gap-2.5">
+                ${p.variants.map((vr, idx) => `
+                  <button onclick="switchVariant(${idx})" class="px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition ${idx === activeVariantIdx ? 'border-amber-700 bg-amber-50 text-amber-950' : 'border-stone-200 text-zinc-700 hover:border-zinc-400'}">
+                    ${vr.size} — ₹${vr.price}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Quantity + Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden">
+                <button onclick="changeQty(-1)" class="px-4 py-3 font-bold hover:bg-stone-100">-</button>
+                <span id="qtyDisplay" class="px-4 py-3 font-bold text-sm">${qty}</span>
+                <button onclick="changeQty(1)" class="px-4 py-3 font-bold hover:bg-stone-100">+</button>
+              </div>
+              <button ${!p.inStock ? 'disabled' : ''} onclick="addItemToCart(${p.id}, ${activeVariantIdx}, qty)" class="flex-1 py-3.5 px-6 rounded-xl font-bold bg-[#161616] text-[#D4AF37] hover:bg-black disabled:opacity-40 transition">
+                Add to Fragrance Bag
+              </button>
+              <button ${!p.inStock ? 'disabled' : ''} onclick="orderDirectSingleWhatsApp()" class="w-full sm:w-auto py-3.5 px-6 rounded-xl font-bold bg-[#25D366] text-white hover:bg-[#1ebe5d] disabled:opacity-40 transition">
+                Buy Now on WhatsApp
+              </button>
+            </div>
+
+            <!-- Olfactory Notes Pyramid -->
+            <div class="border-t pt-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">Olfactory Fragrance Pyramid</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200/70">
+                  <p class="text-[11px] font-bold uppercase text-amber-900">Top Notes</p>
+                  <p class="font-medium mt-0.5">${p.topNotes}</p>
+                </div>
+                <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200/70">
+                  <p class="text-[11px] font-bold uppercase text-amber-900">Heart Notes</p>
+                  <p class="font-medium mt-0.5">${p.heartNotes}</p>
+                </div>
+                <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200/70">
+                  <p class="text-[11px] font-bold uppercase text-amber-900">Base Notes</p>
+                  <p class="font-medium mt-0.5">${p.baseNotes}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    (async function () {
+      injectLayoutShell("shop");
+      const products = await loadCatalogData();
+      const id = Number(new URLSearchParams(window.location.search).get("id")) || products[0].id;
+      currentProduct = products.find(x => Number(x.id) === id) || products[0];
+      renderProductDetails();
+
+      const related = products.filter(x => Number(x.id) !== Number(currentProduct.id)).slice(0, 4);
+      document.getElementById("relatedGrid").innerHTML = related.map(r => `
+        <a href="product.html?id=${r.id}" class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition block">
+          <img src="${r.images[0]}" class="w-full h-44 object-cover" />
+          <div class="p-4">
+            <p class="text-xs text-zinc-500">${r.category}</p>
+            <p class="font-bold text-sm mt-0.5">${r.name}</p>
+            <p class="font-bold text-amber-800 text-sm mt-2">₹${r.variants[0].price}</p>
+          </div>
+        </a>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

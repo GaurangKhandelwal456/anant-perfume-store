@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop All Fragrances — AL-NOOR PERFUMERY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF8F5; color: #1A1A1A; }
+    .brand-font { font-family: 'Cinzel', serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="appHeader"></div>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Sidebar Filters -->
+    <aside class="bg-white p-5 rounded-xl border border-stone-200 h-fit space-y-6 shadow-sm">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h2 class="font-bold text-base">Filters</h2>
+        <button onclick="resetShopFilters()" class="text-xs text-amber-700 font-semibold hover:underline">Reset</button>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Category</h3>
+        <select id="catFilter" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm">
+          <option value="All">All Categories</option>
+          <option value="Pure Attars">Pure Attars</option>
+          <option value="French Perfumes">French Perfumes</option>
+          <option value="Gift Sets">Gift Sets</option>
+        </select>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Fragrance Notes</h3>
+        <div class="space-y-2 text-sm">
+          <label class="flex items-center gap-2"><input type="checkbox" value="Woody & Oud" class="note-cb accent-amber-700"> Woody & Oud</label>
+          <label class="flex items-center gap-2"><input type="checkbox" value="Floral & Rose" class="note-cb accent-amber-700"> Floral & Rose</label>
+          <label class="flex items-center gap-2"><input type="checkbox" value="White Musk" class="note-cb accent-amber-700"> White Musk</label>
+          <label class="flex items-center gap-2"><input type="checkbox" value="Amber & Spicy" class="note-cb accent-amber-700"> Amber & Spicy</label>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+          <span>Max Price</span>
+          <span id="maxPriceLabel" class="text-black">₹5,000</span>
+        </div>
+        <input type="range" id="maxPriceSlider" min="300" max="5000" step="100" value="5000" class="w-full accent-amber-700" />
+      </div>
+    </aside>
+
+    <!-- Product Grid -->
+    <section class="lg:col-span-3 space-y-4">
+      <div class="bg-white px-4 py-3 rounded-xl border border-stone-200 flex flex-wrap justify-between items-center gap-3">
+        <p class="text-sm text-zinc-600">Showing <span id="shopCount" class="font-bold text-black">0</span> fragrances</p>
+        <select id="sortOrder" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5">
+          <option value="featured">Sort: Featured</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+
+      <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let searchQuery = "";
+
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("cat")) document.getElementById("catFilter").value = params.get("cat");
+      if (params.get("q")) {
+        searchQuery = params.get("q").toLowerCase();
+        const input = document.getElementById("globalSearchInput");
+        if (input) input.value = params.get("q");
+      }
+      if (params.get("note")) {
+        document.querySelectorAll(".note-cb").forEach(cb => {
+          if (cb.value === params.get("note")) cb.checked = true;
+        });
+      }
+    }
+
+    function renderShop() {
+      const cat = document.getElementById("catFilter").value;
+      const maxPrice = Number(document.getElementById("maxPriceSlider").value);
+      const notes = Array.from(document.querySelectorAll(".note-cb:checked")).map(c => c.value);
+      const sort = document.getElementById("sortOrder").value;
+
+      let list = STORE_PRODUCTS.filter(p => {
+        const basePrice = p.variants[0].price;
+        const matchQ = !searchQuery || p.name.toLowerCase().includes(searchQuery) || p.note.toLowerCase().includes(searchQuery);
+        const matchCat = cat === "All" || p.category === cat;
+        const matchNote = !notes.length || notes.includes(p.note);
+        const matchPrice = basePrice <= maxPrice;
+        return matchQ && matchCat && matchNote && matchPrice;
+      });
+
+      if (sort === "low") list.sort((a, b) => a.variants[0].price - b.variants[0].price);
+      if (sort === "high") list.sort((a, b) => b.variants[0].price - a.variants[0].price);
+      if (sort === "rating") list.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById("shopCount").textContent = list.length;
+      document.getElementById("shopGrid").innerHTML = list.map(p => {
+        const v = p.variants[0];
+        const off = Math.round(((v.mrp - v.price) / v.mrp) * 100);
+        return `
+          <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+            <a href="product.html?id=${p.id}" class="relative h-56 bg-stone-100 block overflow-hidden group">
+              <img src="${p.images[0]}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              ${p.badge ? `<span class="absolute top-3 left-3 bg-[#161616] text-[#D4AF37] text-[11px] font-bold px-2.5 py-1 rounded">${p.badge}</span>` : ""}
+              ${p.images.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-2 py-0.5 rounded">${p.images.length} Angles</span>` : ""}
+            </a>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex justify-between text-xs text-zinc-500">
+                  <span>${p.category}</span>
+                  <span class="bg-green-700 text-white px-1.5 py-0.5 rounded font-bold">${p.rating} ★ (${p.reviews})</span>
+                </div>
+                <a href="product.html?id=${p.id}" class="font-bold text-base mt-1 block hover:text-amber-700">${p.name}</a>
+                <p class="text-xs text-zinc-500">${p.note} • ${p.variants.length} Sizes Available</p>
+              </div>
+              <div>
+                <div class="flex items-baseline gap-2">
+                  <span class="text-lg font-bold">₹${v.price}</span>
+                  <span class="text-xs text-zinc-400 line-through">₹${v.mrp}</span>
+                  <span class="text-xs font-bold text-green-700">${off}% OFF</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <a href="product.html?id=${p.id}" class="py-2 text-center rounded-lg text-xs font-bold border border-zinc-300 hover:bg-stone-100">View Photos</a>
+                  <button onclick="addItemToCart(${p.id}, 0, 1)" class="py-2 rounded-lg text-xs font-bold bg-[#161616] text-[#D4AF37] hover:bg-black">Quick Add</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetShopFilters() {
+      searchQuery = "";
+      document.getElementById("catFilter").value = "All";
+      document.getElementById("maxPriceSlider").value = 5000;
+      document.getElementById("maxPriceLabel").textContent = "₹5,000";
+      document.querySelectorAll(".note-cb").forEach(c => c.checked = false);
+      renderShop();
+    }
+
+    (async function () {
+      injectLayoutShell("shop");
+      await loadCatalogData();
+      applyUrlParams();
+      renderShop();
+      document.getElementById("catFilter").addEventListener("change", renderShop);
+      document.getElementById("sortOrder").addEventListener("change", renderShop);
+      document.querySelectorAll(".note-cb").forEach(c => c.addEventListener("change", renderShop));
+      document.getElementById("maxPriceSlider").addEventListener("input", e => {
+        document.getElementById("maxPriceLabel").textContent = `₹${Number(e.target.value).toLocaleString()}`;
+        renderShop();
+      });
+    })();
+  </script>
+</body>
+</html>
